@@ -56,6 +56,14 @@ pub enum Commands {
         /// Output format for extracted data
         #[arg(short, long, value_name = "FORMAT", default_value = "text")]
         format: OutputFormat,
+
+        /// Include frontmatter in Markdown output
+        #[arg(long)]
+        frontmatter: bool,
+
+        /// Detect and preserve heading structure
+        #[arg(long, default_value = "true")]
+        detect_headings: bool,
     },
 
     /// Manage configuration
@@ -83,6 +91,10 @@ pub enum OutputFormat {
     /// JSON format output
     #[value(name = "json")]
     Json,
+
+    /// Markdown format output
+    #[value(name = "markdown")]
+    Markdown,
 }
 
 impl std::fmt::Display for OutputFormat {
@@ -90,6 +102,7 @@ impl std::fmt::Display for OutputFormat {
         match self {
             OutputFormat::Text => write!(f, "text"),
             OutputFormat::Json => write!(f, "json"),
+            OutputFormat::Markdown => write!(f, "markdown"),
         }
     }
 }
@@ -105,11 +118,13 @@ mod tests {
     fn test_output_format_display() {
         assert_eq!(OutputFormat::Text.to_string(), "text");
         assert_eq!(OutputFormat::Json.to_string(), "json");
+        assert_eq!(OutputFormat::Markdown.to_string(), "markdown");
     }
 
     #[test]
     fn test_output_format_equality() {
         assert_eq!(OutputFormat::Text, OutputFormat::Text);
         assert_ne!(OutputFormat::Text, OutputFormat::Json);
+        assert_ne!(OutputFormat::Json, OutputFormat::Markdown);
     }
 }

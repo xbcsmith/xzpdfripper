@@ -7,6 +7,7 @@
 pub mod cli;
 pub mod config;
 pub mod error;
+pub mod markdown;
 pub mod pdf;
 pub mod types;
 

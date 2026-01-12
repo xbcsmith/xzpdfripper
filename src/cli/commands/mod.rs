@@ -33,8 +33,17 @@ pub fn execute_sync(
             input,
             output,
             format,
+            frontmatter,
+            detect_headings,
         } => {
-            execute_extract(&input, output.as_deref(), format, config)?;
+            execute_extract(
+                &input,
+                output.as_deref(),
+                format,
+                frontmatter,
+                detect_headings,
+                config,
+            )?;
         }
         Commands::Config(action) => {
             execute_config(action, config)?;
