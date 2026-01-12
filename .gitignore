@@ -1,0 +1,66 @@
+# OS generated files #
+######################
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.syncthing.*
+ehthumbs.db
+Thumbs.db
+prompt.sh
+
+*.txt
+
+*.pem
+*.zip
+
+# Cruft & Swarf #
+#################
+*.bak
+*.iml
+*.ipr
+*.iws
+*.swp
+*~
+*.egg
+*.egg-info
+*.pyc
+__pycache__
+
+.coverage*
+.eggs/
+.metadata
+.project
+.settings
+.terraform/
+.tox
+.virtualenvs
+/.settings/
+/.classpath
+/.idea
+/.project
+/.vscode
+.dccache
+
+# folders we dont need to checkin
+bin/
+build/
+bugs/
+logs/
+split/
+tmp/
+tools/
+venv/
+temp/
+deps/
+target/
+
+# PBR
+AUTHORS
+VERSION
+
+
+# Added by cargo
+
+/target

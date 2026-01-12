@@ -1,0 +1,19 @@
+//! PDF data extraction CLI library
+//!
+//! `pdfripper` provides utilities for extracting text, metadata, and structure
+//! from PDF files with support for advanced features like OCR, table detection,
+//! and AI-powered categorization.
+
+pub mod cli;
+pub mod config;
+pub mod error;
+pub mod pdf;
+pub mod types;
+
+pub use error::{PdfRipperError, Result};
+pub use types::{
+    BoundingBox, DocumentMetadata, FontInfo, Page, PageDimensions, PdfDocument, TextBlock,
+};
+
+/// Library version
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
