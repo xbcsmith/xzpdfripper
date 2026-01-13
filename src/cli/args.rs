@@ -64,6 +64,22 @@ pub enum Commands {
         /// Detect and preserve heading structure
         #[arg(long, default_value = "true")]
         detect_headings: bool,
+
+        /// Enable OCR for scanned PDFs
+        #[arg(long)]
+        ocr: bool,
+
+        /// OCR language code (eng, spa, fra, etc.)
+        #[arg(long, default_value = "eng")]
+        ocr_language: String,
+
+        /// OCR DPI for rendering (150-300 recommended)
+        #[arg(long, default_value = "300")]
+        ocr_dpi: u32,
+
+        /// Minimum confidence threshold for OCR results (0.0-1.0)
+        #[arg(long, default_value = "0.7")]
+        ocr_confidence: f32,
     },
 
     /// Manage configuration

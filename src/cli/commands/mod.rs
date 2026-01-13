@@ -35,6 +35,10 @@ pub fn execute_sync(
             format,
             frontmatter,
             detect_headings,
+            ocr,
+            ocr_language,
+            ocr_dpi,
+            ocr_confidence,
         } => {
             execute_extract(
                 &input,
@@ -42,6 +46,10 @@ pub fn execute_sync(
                 format,
                 frontmatter,
                 detect_headings,
+                ocr,
+                &ocr_language,
+                ocr_dpi,
+                ocr_confidence,
                 config,
             )?;
         }

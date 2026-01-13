@@ -57,6 +57,10 @@ fn test_extract_command_with_nonexistent_file() {
         OutputFormat::Text,
         false,
         true,
+        false,
+        "eng",
+        300,
+        0.7,
         &config,
     );
 

@@ -8,10 +8,12 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod markdown;
+pub mod ocr;
 pub mod pdf;
 pub mod types;
 
 pub use error::{PdfRipperError, Result};
+pub use ocr::{OcrConfig, OcrEngine, OcrResult, PageType, PageTypeDetector, PdfRenderer};
 pub use types::{
     BoundingBox, DocumentMetadata, FontInfo, Page, PageDimensions, PdfDocument, TextBlock,
 };

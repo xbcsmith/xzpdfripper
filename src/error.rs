@@ -41,6 +41,14 @@ pub enum PdfRipperError {
     #[error("Configuration error: {0}")]
     ConfigError(String),
 
+    /// OCR processing failed
+    #[error("OCR error: {0}")]
+    OcrError(String),
+
+    /// PDF rendering failed
+    #[error("PDF rendering error: {0}")]
+    RenderError(String),
+
     /// Serialization/deserialization error
     #[error("Serialization error: {0}")]
     SerializationError(String),
@@ -117,5 +125,20 @@ mod tests {
     fn test_invalid_format_error_displays_message() {
         let err = PdfRipperError::InvalidFormat("not a PDF".to_string());
         assert_eq!(err.to_string(), "Invalid PDF format: not a PDF");
+    }
+
+    #[test]
+    fn test_ocr_error_displays_message() {
+        let err = PdfRipperError::OcrError("recognition failed".to_string());
+        assert_eq!(err.to_string(), "OCR error: recognition failed");
+    }
+
+    #[test]
+    fn test_render_error_displays_message() {
+        let err = PdfRipperError::RenderError("bitmap conversion failed".to_string());
+        assert_eq!(
+            err.to_string(),
+            "PDF rendering error: bitmap conversion failed"
+        );
     }
 }

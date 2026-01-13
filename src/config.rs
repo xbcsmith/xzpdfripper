@@ -4,6 +4,7 @@
 //! (config files, environment variables, and defaults).
 
 use crate::error::{PdfRipperError, Result};
+use crate::ocr::OcrConfig;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use tracing::debug;
@@ -44,6 +45,10 @@ pub struct ProcessingConfig {
     /// Encoding preferences for text extraction
     #[serde(default)]
     pub encoding_preference: Vec<String>,
+
+    /// OCR configuration
+    #[serde(default)]
+    pub ocr: OcrConfig,
 }
 
 /// Default maximum pages (1000)
@@ -122,6 +127,7 @@ impl Default for Config {
             processing: ProcessingConfig {
                 max_pages: default_max_pages(),
                 encoding_preference: vec!["UTF-8".to_string()],
+                ocr: OcrConfig::default(),
             },
         }
     }

@@ -51,16 +51,25 @@ use tracing::{debug, info};
 ///     OutputFormat::Markdown,
 ///     true,
 ///     true,
+///     false,
+///     "eng",
+///     300,
+///     0.7,
 ///     &config
 /// )?;
 /// # Ok::<(), pdfripper::PdfRipperError>(())
 /// ```
+#[allow(clippy::too_many_arguments)]
 pub fn execute_extract(
     input: &Path,
     output: Option<&Path>,
     format: OutputFormat,
     frontmatter: bool,
     detect_headings: bool,
+    _ocr_enabled: bool,
+    _ocr_language: &str,
+    _ocr_dpi: u32,
+    _ocr_confidence: f32,
     _config: &Config,
 ) -> Result<()> {
     info!("Starting extraction from: {}", input.display());

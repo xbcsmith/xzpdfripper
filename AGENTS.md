@@ -124,6 +124,44 @@ Format for implementation entries:
 
 **DO NOT create separate summary/report files** - use implementations.md
 
+### Rule 9: Markdown Formatting
+
+**MANDATORY**: All Markdown files must pass linting and formatting checks:
+
+```bash
+markdownlint --fix --config .markdownlint.json "${FILE}"
+prettier --write --parser markdown --prose-wrap always "${FILE}"
+```
+
+**YOU MUST:**
+
+- Run both tools after creating or modifying any `.md` file
+- Ensure all fenced code blocks have language specified (e.g., ` ```rust `)
+- Keep lines under 80 characters (code blocks and tables exempt)
+- Use `prose-wrap: always` for consistent line breaking
+- Verify no violations with: `markdownlint --config .markdownlint.json`
+
+**NEVER:**
+
+- Commit markdown files that fail linting
+- Use ` ``` ` without a language identifier for code blocks
+- Write lines over 80 characters in prose sections
+- Skip markdown formatting as a "minor" edit
+
+**Example workflow:**
+
+```bash
+# Edit markdown file
+vim docs/explanation/implementations.md
+
+# Format and fix
+markdownlint --fix --config .markdownlint.json docs/explanation/implementations.md
+prettier --write --parser markdown --prose-wrap always docs/explanation/implementations.md
+
+# Verify
+markdownlint --config .markdownlint.json docs/explanation/implementations.md
+```
+
 ---
 
 ## Project Overview
