@@ -49,6 +49,10 @@ pub enum PdfRipperError {
     #[error("PDF rendering error: {0}")]
     RenderError(String),
 
+    /// Table detection or extraction failed
+    #[error("Table error: {0}")]
+    TableError(String),
+
     /// Serialization/deserialization error
     #[error("Serialization error: {0}")]
     SerializationError(String),
@@ -140,5 +144,11 @@ mod tests {
             err.to_string(),
             "PDF rendering error: bitmap conversion failed"
         );
+    }
+
+    #[test]
+    fn test_table_error_displays_message() {
+        let err = PdfRipperError::TableError("detection failed".to_string());
+        assert_eq!(err.to_string(), "Table error: detection failed");
     }
 }

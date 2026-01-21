@@ -9,6 +9,71 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 use tracing::debug;
 
+/// Table detection and extraction configuration
+///
+/// # Examples
+///
+/// ```ignore
+/// use pdfripper::config::TableConfig;
+///
+/// let table_config = TableConfig::default();
+/// assert_eq!(table_config.min_rows, 2);
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TableConfig {
+    /// Enable table detection
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+
+    /// Minimum number of rows to consider as a table
+    #[serde(default = "default_min_rows")]
+    pub min_rows: usize,
+
+    /// Minimum number of columns to consider as a table
+    #[serde(default = "default_min_columns")]
+    pub min_columns: usize,
+
+    /// Export format for tables
+    #[serde(default)]
+    pub export_format: TableExportFormat,
+}
+
+/// Export format for extracted tables
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum TableExportFormat {
+    /// Export as Markdown
+    #[default]
+    Markdown,
+    /// Export as CSV
+    Csv,
+    /// Export in both formats
+    Both,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_min_rows() -> usize {
+    2
+}
+
+fn default_min_columns() -> usize {
+    2
+}
+
+impl Default for TableConfig {
+    fn default() -> Self {
+        TableConfig {
+            enabled: default_true(),
+            min_rows: default_min_rows(),
+            min_columns: default_min_columns(),
+            export_format: TableExportFormat::Markdown,
+        }
+    }
+}
+
 /// Main configuration structure
 ///
 /// # Examples
@@ -49,6 +114,10 @@ pub struct ProcessingConfig {
     /// OCR configuration
     #[serde(default)]
     pub ocr: OcrConfig,
+
+    /// Table detection configuration
+    #[serde(default)]
+    pub table: TableConfig,
 }
 
 /// Default maximum pages (1000)
@@ -128,6 +197,7 @@ impl Default for Config {
                 max_pages: default_max_pages(),
                 encoding_preference: vec!["UTF-8".to_string()],
                 ocr: OcrConfig::default(),
+                table: TableConfig::default(),
             },
         }
     }
@@ -169,5 +239,25 @@ mod tests {
         // Default trait creates 0 for max_pages due to serde default behavior
         // The actual default is set by default_max_pages() function
         assert_eq!(default_max_pages(), 1000);
+    }
+
+    #[test]
+    fn test_table_config_default() {
+        let table_config = TableConfig::default();
+        assert!(table_config.enabled);
+        assert_eq!(table_config.min_rows, 2);
+        assert_eq!(table_config.min_columns, 2);
+    }
+
+    #[test]
+    fn test_table_export_format_default() {
+        assert_eq!(TableExportFormat::default(), TableExportFormat::Markdown);
+    }
+
+    #[test]
+    fn test_config_includes_table_config() {
+        let config = Config::default();
+        assert!(config.processing.table.enabled);
+        assert_eq!(config.processing.table.min_rows, 2);
     }
 }
