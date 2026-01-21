@@ -4,7 +4,8 @@
 //! Uses pdfium-render library for PDF page rendering.
 
 use crate::error::{PdfRipperError, Result};
-use image::DynamicImage;
+use ::image as image_crate;
+use image_crate::DynamicImage;
 use std::path::Path;
 use tracing::{debug, error};
 

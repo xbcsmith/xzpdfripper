@@ -53,6 +53,10 @@ pub enum PdfRipperError {
     #[error("Table error: {0}")]
     TableError(String),
 
+    /// Image extraction or processing failed
+    #[error("Image error: {0}")]
+    ImageError(String),
+
     /// Serialization/deserialization error
     #[error("Serialization error: {0}")]
     SerializationError(String),
@@ -150,5 +154,11 @@ mod tests {
     fn test_table_error_displays_message() {
         let err = PdfRipperError::TableError("detection failed".to_string());
         assert_eq!(err.to_string(), "Table error: detection failed");
+    }
+
+    #[test]
+    fn test_image_error_displays_message() {
+        let err = PdfRipperError::ImageError("decode failed".to_string());
+        assert_eq!(err.to_string(), "Image error: decode failed");
     }
 }

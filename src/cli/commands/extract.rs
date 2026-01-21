@@ -5,11 +5,14 @@
 
 use crate::cli::args::OutputFormat;
 use crate::config::Config;
-use crate::error::Result;
+use crate::error::{PdfRipperError, Result};
+use crate::image::{ImageExtractor, ImageFormat, ImageProcessor, ImageReference, ImageStorage};
 use crate::markdown::{MarkdownConfig, MarkdownConverter, StructureAnalyzer};
 use crate::pdf::PdfParser;
+use lopdf::Document;
+use sha2::{Digest, Sha256};
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tracing::{debug, info};
 
 /// Executes the extract command
@@ -23,6 +26,9 @@ use tracing::{debug, info};
 /// * `format` - Output format (text, JSON, or Markdown)
 /// * `frontmatter` - Whether to include frontmatter in Markdown
 /// * `detect_headings` - Whether to detect heading structure
+/// * `images` - Whether to extract images
+/// * `image_dir` - Output directory for extracted images
+/// * `deduplicate_images` - Whether to deduplicate images by hash
 /// * `config` - Application configuration
 ///
 /// # Returns
@@ -55,6 +61,9 @@ use tracing::{debug, info};
 ///     "eng",
 ///     300,
 ///     0.7,
+///     false,
+///     Path::new("images"),
+///     true,
 ///     &config
 /// )?;
 /// # Ok::<(), pdfripper::PdfRipperError>(())
@@ -70,7 +79,10 @@ pub fn execute_extract(
     _ocr_language: &str,
     _ocr_dpi: u32,
     _ocr_confidence: f32,
-    _config: &Config,
+    images: bool,
+    image_dir: &Path,
+    deduplicate_images: bool,
+    config: &Config,
 ) -> Result<()> {
     info!("Starting extraction from: {}", input.display());
 
@@ -83,8 +95,17 @@ pub fn execute_extract(
         document.pages.len()
     );
 
+    let image_settings = resolve_image_settings(images, image_dir, deduplicate_images, config);
+
+    let image_references = if let Some(settings) = image_settings {
+        debug!("Extracting images from PDF");
+        extract_and_store_images(input, &settings)?
+    } else {
+        Vec::new()
+    };
+
     // Format and output results based on format type
-    let output_content = match format {
+    let mut output_content = match format {
         OutputFormat::Text => {
             debug!("Extracting text in plain text format");
             extract_plain_text(&document)?
@@ -98,6 +119,14 @@ pub fn execute_extract(
             extract_markdown(&document, frontmatter, detect_headings)?
         }
     };
+
+    if matches!(format, OutputFormat::Markdown) && !image_references.is_empty() {
+        let converter = MarkdownConverter::new(MarkdownConfig {
+            include_frontmatter: frontmatter,
+            detect_headings,
+        });
+        converter.insert_image_references(&mut output_content, &image_references);
+    }
 
     debug!(
         "Extraction complete, {} bytes of output",
@@ -192,6 +221,82 @@ fn extract_markdown(
 
     // Return full markdown (frontmatter + content)
     Ok(markdown.full_text())
+}
+
+struct ImageExtractionSettings {
+    output_dir: PathBuf,
+    deduplicate: bool,
+    target_format: ImageFormat,
+}
+
+fn resolve_image_settings(
+    images: bool,
+    image_dir: &Path,
+    deduplicate_images: bool,
+    config: &Config,
+) -> Option<ImageExtractionSettings> {
+    if images {
+        Some(ImageExtractionSettings {
+            output_dir: image_dir.to_path_buf(),
+            deduplicate: deduplicate_images,
+            target_format: config.processing.image.format,
+        })
+    } else if config.processing.image.enabled {
+        Some(ImageExtractionSettings {
+            output_dir: config.processing.image.output_dir.clone(),
+            deduplicate: config.processing.image.deduplicate,
+            target_format: config.processing.image.format,
+        })
+    } else {
+        None
+    }
+}
+
+fn extract_and_store_images(
+    input: &Path,
+    settings: &ImageExtractionSettings,
+) -> Result<Vec<ImageReference>> {
+    let document = Document::load(input).map_err(|e| {
+        PdfRipperError::ExtractionError(format!("Failed to load PDF for image extraction: {}", e))
+    })?;
+
+    let mut storage = ImageStorage::new(settings.output_dir.clone(), "{page}_{id}".to_string());
+    let mut references = Vec::new();
+
+    for (page_number, page_id) in document.get_pages() {
+        let images = ImageExtractor::extract_from_page(&document, page_id, page_number)?;
+        for image in images {
+            let normalized = normalize_image_format(image, settings.target_format)?;
+            let reference = storage.save(&normalized, settings.deduplicate)?;
+            references.push(reference);
+        }
+    }
+
+    Ok(references)
+}
+
+fn normalize_image_format(
+    mut image: crate::image::ExtractedImage,
+    target_format: ImageFormat,
+) -> Result<crate::image::ExtractedImage> {
+    if image.format == target_format {
+        return Ok(image);
+    }
+
+    let data = ImageProcessor::convert_bytes(&image.data, image.format, target_format)?;
+    let hash = calculate_hash(&data);
+
+    image.data = data;
+    image.format = target_format;
+    image.hash = hash;
+
+    Ok(image)
+}
+
+fn calculate_hash(data: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    format!("{:x}", hasher.finalize())
 }
 
 /// Writes output to file or stdout

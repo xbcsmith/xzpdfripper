@@ -61,6 +61,9 @@ fn test_extract_command_with_nonexistent_file() {
         "eng",
         300,
         0.7,
+        false,
+        std::path::Path::new("images"),
+        true,
         &config,
     );
 

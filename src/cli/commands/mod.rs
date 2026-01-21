@@ -39,6 +39,9 @@ pub fn execute_sync(
             ocr_language,
             ocr_dpi,
             ocr_confidence,
+            images,
+            image_dir,
+            deduplicate_images,
         } => {
             execute_extract(
                 &input,
@@ -50,6 +53,9 @@ pub fn execute_sync(
                 &ocr_language,
                 ocr_dpi,
                 ocr_confidence,
+                images,
+                &image_dir,
+                deduplicate_images,
                 config,
             )?;
         }

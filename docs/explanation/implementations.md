@@ -778,8 +778,8 @@ System dependencies installed:
 
 - **Grid Analysis**: Clusters text blocks by X and Y coordinates to identify
   column and row alignments with configurable tolerance
-- **Region Detection**: Uses density analysis to identify potential table regions
-  with minimum dimension validation
+- **Region Detection**: Uses density analysis to identify potential table
+  regions with minimum dimension validation
 - **Candidate Filtering**: Validates tables based on:
   - Minimum row/column requirements (configurable, default 2x2)
   - Aspect ratio constraints (0.2-5.0 range prevents extremely thin tables)
@@ -974,15 +974,38 @@ src/table/
 All dependencies are lightweight, well-maintained, and provide no conflicts with
 existing Phase 1-3 dependencies.
 
+## [Phase 5: Image Extraction and Processing] - 2026-01-21
+
+**Files Changed:**
+
+- `src/lib.rs` - Exported the `image` module from the crate root (fixes
+  `crate::image` imports across the project)
+- `src/image/mod.rs` - Removed redundant self re-exports; derived `Default` for
+  `ImageFormat` and marked `Png` as the default variant
+- `src/image/extractor.rs` - Fixed XObject stream resolution for referenced
+  objects; adjusted extractor API to accept `&[u8]` for XObject names; addressed
+  clippy warnings in implementation and unit tests
+- `src/image/storage.rs` - Removed unused import; fixed unit test imports after
+  cleanup
+- `tests/integration_tests.rs` - Updated `execute_extract` call sites to include
+  the new image-extraction parameters
+
+**Summary:**
+
+Implemented end-to-end PDF image extraction, processing, storage, and Markdown
+integration (new `src/image/` module), then followed up with fixes to ensure the
+module is exported at the crate root, tests compile after the `execute_extract`
+signature change, and clippy passes under `-D warnings`. The extractor now
+handles referenced XObject streams correctly and avoids unnecessary allocations
+in tests.
+
+**Testing:**
+
+- `cargo fmt --all`
+- `cargo check --all-targets --all-features`
+- `cargo clippy --all-targets --all-features -- -D warnings`
+- `cargo test --all-features`
+
 ## Next Phase
 
-Phase 5 will build upon this table detection foundation with:
-
-- Image extraction and deduplication
-- Image storage and reference management
-- Markdown image integration
-- Visual content processing
-
-The infrastructure established in Phases 1-4 provides a robust, well-tested
-foundation for comprehensive document structure analysis and advanced PDF
-processing features.
+Phase 6 will proceed with Ollama AI integration as outlined in the plan.

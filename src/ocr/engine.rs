@@ -4,7 +4,8 @@
 //! with confidence scoring and language support.
 
 use crate::error::{PdfRipperError, Result};
-use image::DynamicImage;
+use ::image as image_crate;
+use image_crate::DynamicImage;
 use std::fs;
 use tesseract::Tesseract;
 use tracing::{debug, error, info};

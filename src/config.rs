@@ -4,9 +4,10 @@
 //! (config files, environment variables, and defaults).
 
 use crate::error::{PdfRipperError, Result};
+use crate::image::ImageFormat;
 use crate::ocr::OcrConfig;
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tracing::debug;
 
 /// Table detection and extraction configuration
@@ -74,6 +75,50 @@ impl Default for TableConfig {
     }
 }
 
+/// Image extraction configuration
+///
+/// # Examples
+///
+/// ```ignore
+/// use pdfripper::config::ImageConfig;
+///
+/// let image_config = ImageConfig::default();
+/// assert!(image_config.enabled);
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ImageConfig {
+    /// Enable image extraction
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+
+    /// Output directory for extracted images
+    #[serde(default = "default_image_output_dir")]
+    pub output_dir: PathBuf,
+
+    /// Output image format
+    #[serde(default)]
+    pub format: ImageFormat,
+
+    /// Deduplicate images by hash
+    #[serde(default = "default_true")]
+    pub deduplicate: bool,
+}
+
+fn default_image_output_dir() -> PathBuf {
+    PathBuf::from("./images")
+}
+
+impl Default for ImageConfig {
+    fn default() -> Self {
+        ImageConfig {
+            enabled: default_true(),
+            output_dir: default_image_output_dir(),
+            format: ImageFormat::default(),
+            deduplicate: default_true(),
+        }
+    }
+}
+
 /// Main configuration structure
 ///
 /// # Examples
@@ -118,6 +163,10 @@ pub struct ProcessingConfig {
     /// Table detection configuration
     #[serde(default)]
     pub table: TableConfig,
+
+    /// Image extraction configuration
+    #[serde(default)]
+    pub image: ImageConfig,
 }
 
 /// Default maximum pages (1000)
@@ -198,6 +247,7 @@ impl Default for Config {
                 encoding_preference: vec!["UTF-8".to_string()],
                 ocr: OcrConfig::default(),
                 table: TableConfig::default(),
+                image: ImageConfig::default(),
             },
         }
     }
@@ -259,5 +309,21 @@ mod tests {
         let config = Config::default();
         assert!(config.processing.table.enabled);
         assert_eq!(config.processing.table.min_rows, 2);
+    }
+
+    #[test]
+    fn test_image_config_default() {
+        let image_config = ImageConfig::default();
+        assert!(image_config.enabled);
+        assert!(image_config.deduplicate);
+        assert_eq!(image_config.format, ImageFormat::Png);
+        assert!(image_config.output_dir.ends_with("images"));
+    }
+
+    #[test]
+    fn test_config_includes_image_config() {
+        let config = Config::default();
+        assert!(config.processing.image.enabled);
+        assert!(config.processing.image.deduplicate);
     }
 }

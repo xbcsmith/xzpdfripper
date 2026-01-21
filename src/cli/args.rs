@@ -80,6 +80,18 @@ pub enum Commands {
         /// Minimum confidence threshold for OCR results (0.0-1.0)
         #[arg(long, default_value = "0.7")]
         ocr_confidence: f32,
+
+        /// Extract images
+        #[arg(long)]
+        images: bool,
+
+        /// Image output directory
+        #[arg(long, default_value = "./images")]
+        image_dir: PathBuf,
+
+        /// Deduplicate images
+        #[arg(long, default_value = "true")]
+        deduplicate_images: bool,
     },
 
     /// Manage configuration

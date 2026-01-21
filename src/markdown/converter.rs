@@ -216,6 +216,40 @@ impl MarkdownConverter {
 
         Ok(())
     }
+
+    /// Inserts markdown image references into the content
+    ///
+    /// # Arguments
+    ///
+    /// * `content` - Markdown content buffer to append to
+    /// * `images` - Image references to include
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// use pdfripper::markdown::{MarkdownConfig, MarkdownConverter};
+    /// use pdfripper::image::ImageReference;
+    /// use std::path::PathBuf;
+    ///
+    /// let converter = MarkdownConverter::new(MarkdownConfig::new());
+    /// let mut content = String::new();
+    /// let images = vec![ImageReference {
+    ///     path: PathBuf::from("images/p1_img1.png"),
+    ///     alt_text: "Image from page 1".to_string(),
+    /// }];
+    /// converter.insert_image_references(&mut content, &images);
+    /// assert!(content.contains("![Image from page 1]"));
+    /// ```
+    pub fn insert_image_references(
+        &self,
+        content: &mut String,
+        images: &[crate::image::ImageReference],
+    ) {
+        for image in images {
+            let md_img = format!("![{}]({})\n\n", image.alt_text, image.path.display());
+            content.push_str(&md_img);
+        }
+    }
 }
 
 /// Escapes special characters in YAML string values
@@ -229,7 +263,9 @@ fn escape_yaml_string(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::image::ImageReference;
     use crate::markdown::types::{ContentBlock, DocumentStructure, Section};
+    use std::path::PathBuf;
 
     #[test]
     fn test_markdown_config_creation() {
@@ -410,5 +446,19 @@ mod tests {
         assert!(result.content.contains("# Chapter 1"));
         assert!(result.content.contains("# Chapter 2"));
         assert!(result.content.contains("## Section 2.1"));
+    }
+
+    #[test]
+    fn test_insert_image_references_appends_markdown() {
+        let converter = MarkdownConverter::new(MarkdownConfig::new());
+        let mut content = String::from("# Title\n\n");
+        let images = vec![ImageReference {
+            path: PathBuf::from("images/p1_img1.png"),
+            alt_text: "Image from page 1".to_string(),
+        }];
+
+        converter.insert_image_references(&mut content, &images);
+
+        assert!(content.contains("![Image from page 1](images/p1_img1.png)"));
     }
 }
