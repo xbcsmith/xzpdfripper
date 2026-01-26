@@ -4,6 +4,7 @@
 //! from PDF files with support for advanced features like OCR, table detection,
 //! and AI-powered categorization.
 
+pub mod ai;
 pub mod cli;
 pub mod config;
 pub mod error;
@@ -14,6 +15,9 @@ pub mod pdf;
 pub mod table;
 pub mod types;
 
+pub use ai::{
+    AiConfig, Categorizer, DocumentCategory, ImageAnalysis, OllamaClient, VisionAnalyzer,
+};
 pub use error::{PdfRipperError, Result};
 pub use ocr::{OcrConfig, OcrEngine, OcrResult, PageType, PageTypeDetector, PdfRenderer};
 pub use table::{

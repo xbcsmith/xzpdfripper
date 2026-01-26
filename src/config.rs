@@ -10,6 +10,68 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use tracing::debug;
 
+/// AI features configuration
+///
+/// # Examples
+///
+/// ```ignore
+/// use pdfripper::config::AiConfig;
+///
+/// let ai_config = AiConfig::default();
+/// assert!(!ai_config.enabled);
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AiConfig {
+    /// Enable AI features
+    #[serde(default)]
+    pub enabled: bool,
+
+    /// Ollama server URL
+    #[serde(default = "default_ollama_url")]
+    pub ollama_url: String,
+
+    /// Text generation model name
+    #[serde(default = "default_text_model")]
+    pub text_model: String,
+
+    /// Vision model name for image analysis
+    #[serde(default = "default_vision_model")]
+    pub vision_model: String,
+
+    /// Enable document categorization
+    #[serde(default)]
+    pub categorize: bool,
+
+    /// Enable image analysis with vision model
+    #[serde(default)]
+    pub analyze_images: bool,
+}
+
+fn default_ollama_url() -> String {
+    "http://localhost:11434".to_string()
+}
+
+fn default_text_model() -> String {
+    "llama3".to_string()
+}
+
+fn default_vision_model() -> String {
+    "llama3.2-vision".to_string()
+}
+
+impl Default for AiConfig {
+    fn default() -> Self {
+        AiConfig {
+            enabled: false,
+            ollama_url: default_ollama_url(),
+            text_model: default_text_model(),
+            vision_model: default_vision_model(),
+            categorize: false,
+            analyze_images: false,
+        }
+    }
+}
+
 /// Table detection and extraction configuration
 ///
 /// # Examples
@@ -167,6 +229,10 @@ pub struct ProcessingConfig {
     /// Image extraction configuration
     #[serde(default)]
     pub image: ImageConfig,
+
+    /// AI features configuration
+    #[serde(default)]
+    pub ai: AiConfig,
 }
 
 /// Default maximum pages (1000)
@@ -248,6 +314,7 @@ impl Default for Config {
                 ocr: OcrConfig::default(),
                 table: TableConfig::default(),
                 image: ImageConfig::default(),
+                ai: AiConfig::default(),
             },
         }
     }
@@ -325,5 +392,21 @@ mod tests {
         let config = Config::default();
         assert!(config.processing.image.enabled);
         assert!(config.processing.image.deduplicate);
+    }
+
+    #[test]
+    fn test_ai_config_default() {
+        let ai_config = AiConfig::default();
+        assert!(!ai_config.enabled);
+        assert_eq!(ai_config.ollama_url, "http://localhost:11434");
+        assert_eq!(ai_config.text_model, "llama3");
+        assert_eq!(ai_config.vision_model, "llama3.2-vision");
+    }
+
+    #[test]
+    fn test_config_includes_ai_config() {
+        let config = Config::default();
+        assert!(!config.processing.ai.enabled);
+        assert_eq!(config.processing.ai.ollama_url, "http://localhost:11434");
     }
 }

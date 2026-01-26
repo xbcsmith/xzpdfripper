@@ -57,6 +57,10 @@ pub enum PdfRipperError {
     #[error("Image error: {0}")]
     ImageError(String),
 
+    /// AI/Ollama operation failed
+    #[error("AI error: {0}")]
+    AiError(String),
+
     /// Serialization/deserialization error
     #[error("Serialization error: {0}")]
     SerializationError(String),
