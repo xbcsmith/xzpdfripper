@@ -12,20 +12,26 @@ pub mod image;
 pub mod markdown;
 pub mod ocr;
 pub mod pdf;
+pub mod progress;
 pub mod table;
+pub mod templates;
 pub mod types;
+pub mod validator;
 
 pub use ai::{
     AiConfig, Categorizer, DocumentCategory, ImageAnalysis, OllamaClient, VisionAnalyzer,
 };
 pub use error::{PdfRipperError, Result};
 pub use ocr::{OcrConfig, OcrEngine, OcrResult, PageType, PageTypeDetector, PdfRenderer};
+pub use progress::{BatchStats, ProgressReporter, TimingInfo};
 pub use table::{
     CellExtractor, CsvFormatter, MarkdownTableFormatter, Table, TableCell, TableRow, TextAlignment,
 };
+pub use templates::{OutputTemplate, TemplateValidator, TemplateVariables};
 pub use types::{
     BoundingBox, DocumentMetadata, FontInfo, Page, PageDimensions, PdfDocument, TextBlock,
 };
+pub use validator::{ConfigValidator, HealthCheckReport};
 
 /// Library version
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

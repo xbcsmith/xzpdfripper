@@ -94,6 +94,49 @@ pub enum Commands {
         deduplicate_images: bool,
     },
 
+    /// Batch process multiple PDF files
+    Batch {
+        /// Input directory containing PDF files
+        #[arg(value_name = "INPUT_DIR")]
+        input: PathBuf,
+
+        /// Output directory for results
+        #[arg(short, long, value_name = "DIR")]
+        output: PathBuf,
+
+        /// File pattern to match (e.g., "*.pdf")
+        #[arg(short, long, default_value = "*.pdf")]
+        pattern: String,
+
+        /// Continue processing on errors
+        #[arg(long)]
+        continue_on_error: bool,
+
+        /// Output format for extracted data
+        #[arg(short, long, value_name = "FORMAT", default_value = "text")]
+        format: OutputFormat,
+
+        /// Number of parallel workers
+        #[arg(long, default_value = "4")]
+        workers: usize,
+
+        /// Enable OCR for scanned PDFs
+        #[arg(long)]
+        ocr: bool,
+
+        /// OCR language code (eng, spa, fra, etc.)
+        #[arg(long, default_value = "eng")]
+        ocr_language: String,
+
+        /// Extract images
+        #[arg(long)]
+        images: bool,
+
+        /// Image output directory
+        #[arg(long, default_value = "./images")]
+        image_dir: PathBuf,
+    },
+
     /// Manage configuration
     #[command(subcommand)]
     Config(ConfigCommand),

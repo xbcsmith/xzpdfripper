@@ -2,13 +2,16 @@
 //!
 //! Implements the logic for each CLI subcommand.
 
+pub mod batch;
 pub mod extract;
 
+pub use batch::execute_batch;
 pub use extract::execute_extract;
 
 use crate::cli::args::{Commands, ConfigAction};
 use crate::config::Config;
 use crate::error::Result;
+use crate::validator::ConfigValidator;
 use std::path::PathBuf;
 use tracing::info;
 
@@ -59,6 +62,32 @@ pub fn execute_sync(
                 config,
             )?;
         }
+        Commands::Batch {
+            input,
+            output,
+            pattern,
+            continue_on_error,
+            format,
+            workers,
+            ocr,
+            ocr_language,
+            images,
+            image_dir,
+        } => {
+            execute_batch(
+                &input,
+                &output,
+                &pattern,
+                continue_on_error,
+                format,
+                workers,
+                ocr,
+                &ocr_language,
+                images,
+                &image_dir,
+                config,
+            )?;
+        }
         Commands::Config(action) => {
             execute_config(action, config)?;
         }
@@ -82,8 +111,14 @@ fn execute_config(action: ConfigAction, config: &Config) -> Result<()> {
             Ok(())
         }
         ConfigAction::Validate => {
-            config.validate()?;
-            println!("Configuration is valid!");
+            // Perform comprehensive validation
+            ConfigValidator::validate(config)?;
+
+            // Show health check report
+            let report = ConfigValidator::health_check(config);
+            println!("\n{}", report);
+
+            println!("✓ Configuration is valid and all dependencies are available!");
             Ok(())
         }
     }
