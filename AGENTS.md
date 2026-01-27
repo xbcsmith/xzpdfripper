@@ -162,6 +162,54 @@ prettier --write --parser markdown --prose-wrap always docs/explanation/implemen
 markdownlint --config .markdownlint.json docs/explanation/implementations.md
 ```
 
+### Rule 10: Code Block Language Types
+
+**MANDATORY**: ALL fenced code blocks in documentation MUST have a language type
+specified, including plain text output.
+
+**Supported Language Types:**
+
+- `bash` - Shell scripts and bash commands
+- `rust` - Rust code
+- `yaml` - YAML configuration files
+- `json` - JSON data
+- `markdown` - Markdown files
+- `text` - Plain text output (console output, error messages, file contents)
+- `toml` - TOML configuration files
+- Language-specific: `python`, `javascript`, `typescript`, `go`, `java`, `sql`,
+  etc.
+
+**YOU MUST:**
+
+- Use ` ```text ` for plain text output, logs, and command results
+- Use ` ```bash ` for shell commands and scripts
+- Specify the language for EVERY code block, no exceptions
+- Review all code blocks before committing documentation
+
+**NEVER:**
+
+- Use bare ` ``` ` without a language identifier
+- Use ` ```plaintext ` - use ` ```text ` instead
+- Leave any code block untyped
+
+**Examples:**
+
+```bash
+cargo test --all-features
+```
+
+```text
+running 42 tests
+
+test result: ok. 42 passed; 0 failed; 0 ignored
+```
+
+```rust
+fn main() {
+    println!("Hello, world!");
+}
+```
+
 ---
 
 ## Project Overview

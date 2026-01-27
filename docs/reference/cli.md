@@ -253,7 +253,7 @@ PDFRIPPER_CONFIG=/etc/pdfripper.toml pdfripper extract document.pdf
 
 Plain text output suitable for further processing:
 
-```
+```text
 This is extracted text content
 from the PDF document.
 ```

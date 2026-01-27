@@ -766,7 +766,6 @@ Create `docs/how-to/install-tesseract.md`:
 brew install tesseract
 brew install tesseract-lang  # For additional languages
 ```
-````
 
 ## Ubuntu/Debian
 
@@ -779,20 +778,17 @@ sudo apt-get install tesseract-ocr-spa  # Spanish
 ## Windows
 
 Download installer from: https://github.com/UB-Mannheim/tesseract/wiki
-
-```
+````
 
 **Module Structure:**
 
-```
-
+```text
 src/ocr/
 ├── mod.rs # Module root
 ├── engine.rs # Tesseract wrapper
 ├── detector.rs # Scanned PDF detection
 └── renderer.rs # PDF to image conversion
-
-````
+```
 
 **New Types:**
 
@@ -818,7 +814,7 @@ pub enum PageType {
     Scanned,     // Image-only, needs OCR
     Mixed,       // Has both text and images
 }
-````
+```
 
 #### 3.2 OCR Implementation
 

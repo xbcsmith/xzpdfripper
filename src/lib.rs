@@ -5,6 +5,7 @@
 //! and AI-powered categorization.
 
 pub mod ai;
+pub mod api;
 pub mod cli;
 pub mod config;
 pub mod error;
@@ -21,6 +22,7 @@ pub mod validator;
 pub use ai::{
     AiConfig, Categorizer, DocumentCategory, ImageAnalysis, OllamaClient, VisionAnalyzer,
 };
+pub use api::{ApiDoc, ApiState, BatchRequest, ConfigUpdateRequest, ExtractRequest};
 pub use error::{PdfRipperError, Result};
 pub use ocr::{OcrConfig, OcrEngine, OcrResult, PageType, PageTypeDetector, PdfRenderer};
 pub use progress::{BatchStats, ProgressReporter, TimingInfo};

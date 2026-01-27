@@ -27,6 +27,14 @@ base64 = "0.22.1"
 reqwest = { version = "0.13", features = ["json"] }
 tokio = { version = "1.49", features = ["full"] }
 indicatif = "0.17"
+axum = "0.8.8"
+tower = "0.5.3"
+tower-http = "0.5"
+utoipa = "4.0"
+ulid = "1.2.1"
+uuid = { version = "1.20.0", features = ["v4"] }
+serde_yaml = "0.9.34"
+chrono = { version = "0.4.43", features = ["serde"] }
 
 [dev-dependencies]
 tempfile = "3.8"
