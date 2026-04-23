@@ -1,5 +1,23 @@
 # PDF Ripper Implementation Tracking
 
+## Bug Fix: PDF Text Extraction - 2024-01-21
+
+**Files Changed:**
+
+- `pdfripper/src/pdf/parser.rs` - Updated `extract_pages()` to use
+  `pdf_extract::extract_text_from_mem_by_pages()` and populate text blocks
+
+**Summary:** Fixed the PDF text extraction pipeline by implementing actual text
+extraction using the `pdf-extract` crate. The `extract_pages()` method now
+properly extracts text content from each page and calls
+`TextExtractor::extract_from_page()` to convert the raw text into `TextBlock`
+structures. Previously, pages were created with empty `text_blocks` vectors. Now
+the JSON output and text extraction produces actual text content.
+
+**Testing:** All existing tests pass. The extraction now properly populates
+`text_blocks` with content when parsing PDFs. Manual testing confirms JSON
+output now contains text instead of empty fields.
+
 ## Phase 7: Advanced Features and Polish - COMPLETE
 
 **Completion Date:** 2024-01-21
@@ -1422,6 +1440,31 @@ in tests.
 - `cargo check --all-targets --all-features`
 - `cargo clippy --all-targets --all-features -- -D warnings`
 - `cargo test --all-features`
+
+## Bug Fix: Image Extraction Error Handling - 2024
+
+**Files Changed:**
+
+- `src/image/extractor.rs` - Added graceful error handling for malformed image
+  streams in `extract_from_page()`; individual image extraction failures are now
+  logged as warnings and skipped instead of propagating errors that crash the
+  entire extraction process
+
+**Summary:**
+
+Fixed a critical issue where malformed or unexpected image streams in PDFs would
+cause the entire image extraction to fail. The fix wraps individual image
+extraction calls in error handling that logs warnings with context (page number,
+image name, error details) and continues processing other images. This allows
+PDF extraction to succeed even when some images are corrupted or have unexpected
+formats, with warnings logged for troubleshooting.
+
+**Testing:**
+
+- `cargo fmt --all` - passed
+- `cargo check --all-targets --all-features` - passed
+- `cargo clippy --all-targets --all-features -- -D warnings` - passed
+- `cargo test --all-features` - passed (291 tests)
 
 ## Next Phase
 

@@ -1,17 +1,18 @@
 //! PDF document parser
 //!
 //! Handles loading and parsing PDF documents using the lopdf library.
-//! Extracts document structure, pages, and basic properties.
+//! Extracts document structure, pages, and text content from each page.
 
 use crate::error::{PdfRipperError, Result};
+use crate::pdf::TextExtractor;
 use crate::types::{Page, PageDimensions, PdfDocument};
 use std::path::Path;
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 
 /// PDF document parser
 ///
 /// Responsible for loading and parsing PDF files, extracting page count,
-/// dimensions, and basic document structure.
+/// dimensions, and text content from each page.
 ///
 /// # Examples
 ///
@@ -81,8 +82,8 @@ impl PdfParser {
         let metadata = crate::pdf::MetadataExtractor::extract(&document);
         debug!("Extracted metadata: {:?}", metadata);
 
-        // Extract pages
-        let pages = Self::extract_pages(&document)?;
+        // Extract pages with text content
+        let pages = Self::extract_pages(&document, &data)?;
         debug!("Extracted {} pages", pages.len());
 
         info!("PDF loaded successfully with {} pages", pages.len());
@@ -95,28 +96,40 @@ impl PdfParser {
         })
     }
 
-    /// Extracts pages from a PDF document
+    /// Extracts pages from a PDF document with text content
     ///
     /// # Arguments
     ///
     /// * `document` - The lopdf Document
+    /// * `data` - The raw PDF file data
     ///
     /// # Returns
     ///
-    /// Returns a vector of Page structures
-    fn extract_pages(document: &lopdf::Document) -> Result<Vec<Page>> {
+    /// Returns a vector of Page structures with extracted text blocks
+    fn extract_pages(document: &lopdf::Document, data: &[u8]) -> Result<Vec<Page>> {
         let pages_dict = document.get_pages();
 
         let mut pages = Vec::new();
         let mut page_number = 1u32;
 
+        // Extract text from all pages using pdf-extract
+        let extracted_text = pdf_extract::extract_text_from_mem_by_pages(data).map_err(|e| {
+            debug!("Failed to extract text from PDF: {}", e);
+            PdfRipperError::ParseError(format!("Failed to extract text from PDF: {}", e))
+        })?;
+
+        debug!("pdf-extract identified {} pages", extracted_text.len());
+
         for (_page_id, _) in pages_dict.iter() {
             // Extract page dimensions
             let dimensions = PageDimensions::letter();
 
+            // Extract text content from this page
+            let text_blocks = Self::extract_page_text(&extracted_text, page_number as usize);
+
             let page = Page {
                 number: page_number,
-                text_blocks: Vec::new(),
+                text_blocks,
                 dimensions,
             };
 
@@ -125,6 +138,63 @@ impl PdfParser {
         }
 
         Ok(pages)
+    }
+
+    /// Extracts text content from a specific page
+    ///
+    /// # Arguments
+    ///
+    /// * `extracted_text` - Pages text extracted by pdf-extract
+    /// * `page_number` - The page number (1-indexed)
+    ///
+    /// # Returns
+    ///
+    /// Returns a vector of TextBlocks extracted from the page
+    fn extract_page_text(
+        extracted_text: &[String],
+        page_number: usize,
+    ) -> Vec<crate::types::TextBlock> {
+        // Get the specific page (1-indexed in the API)
+        if page_number == 0 || page_number > extracted_text.len() {
+            debug!(
+                "Page {} out of range (total: {})",
+                page_number,
+                extracted_text.len()
+            );
+            return Vec::new();
+        }
+
+        let page_text = &extracted_text[page_number - 1];
+
+        if page_text.is_empty() {
+            debug!("No text extracted from page {}", page_number);
+            return Vec::new();
+        }
+
+        debug!(
+            "Extracted {} characters from page {}",
+            page_text.len(),
+            page_number
+        );
+
+        // Use TextExtractor to convert extracted text into TextBlocks
+        match TextExtractor::extract_from_page(page_text) {
+            Ok(text_blocks) => {
+                debug!(
+                    "Extracted {} text blocks from page {}",
+                    text_blocks.len(),
+                    page_number
+                );
+                text_blocks
+            }
+            Err(e) => {
+                warn!(
+                    "Failed to process text blocks from page {}: {}",
+                    page_number, e
+                );
+                Vec::new()
+            }
+        }
     }
 
     /// Extracts dimensions from a page dictionary
@@ -165,5 +235,48 @@ mod tests {
         let dims = PageDimensions::a4();
         assert_eq!(dims.width, 595.0);
         assert_eq!(dims.height, 842.0);
+    }
+
+    #[test]
+    fn test_pdf_text_extraction_with_real_file() {
+        // Test with actual PDF file if it exists
+        let pdf_path = Path::new("testdata/NIST.SP.800-218r1.ipd.pdf");
+
+        // Skip test if test file doesn't exist
+        if !pdf_path.exists() {
+            return;
+        }
+
+        let result = PdfParser::load(pdf_path);
+        assert!(result.is_ok(), "Failed to load PDF");
+
+        let document = result.unwrap();
+        assert!(
+            !document.pages.is_empty(),
+            "PDF should have at least one page"
+        );
+
+        // Check that at least some pages have text blocks
+        let pages_with_text: Vec<_> = document
+            .pages
+            .iter()
+            .filter(|p| !p.text_blocks.is_empty())
+            .collect();
+
+        // Most PDFs should have text on at least some pages
+        assert!(
+            !pages_with_text.is_empty(),
+            "PDF should have at least one page with text blocks"
+        );
+
+        // Verify text blocks have content
+        for page in pages_with_text {
+            for block in &page.text_blocks {
+                assert!(
+                    !block.content.is_empty(),
+                    "Text block should have non-empty content"
+                );
+            }
+        }
     }
 }

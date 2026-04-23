@@ -12,6 +12,7 @@ use lopdf::{Dictionary, Document, Object, ObjectId, Stream};
 use sha2::{Digest, Sha256};
 use std::io::Cursor;
 use std::path::Path;
+use tracing::warn;
 
 /// Extracts images from PDF pages
 ///
@@ -43,13 +44,17 @@ impl ImageExtractor {
     /// * `page_id` - Page object id
     /// * `page_number` - 1-indexed page number
     ///
-    /// # Returns
+    /// Returns
     ///
-    /// A vector of extracted images
+    /// A vector of extracted images. Images that fail to extract are logged
+    /// as warnings and skipped, so the extraction continues with remaining
+    /// images.
     ///
     /// # Errors
     ///
-    /// Returns `PdfRipperError::ImageError` if image decoding fails
+    /// Returns `PdfRipperError::ImageError` only if critical errors occur
+    /// (e.g., unable to access page resources). Individual image extraction
+    /// failures are logged and skipped.
     pub fn extract_from_page(
         document: &Document,
         page_id: ObjectId,
@@ -104,8 +109,20 @@ impl ImageExtractor {
                     continue;
                 }
 
-                let image = extract_image_from_stream(stream, page_number, name)?;
-                images.push(image);
+                // Extract image but log and skip on error instead of failing entirely
+                match extract_image_from_stream(stream, page_number, name) {
+                    Ok(image) => {
+                        images.push(image);
+                    }
+                    Err(e) => {
+                        warn!(
+                            page = page_number,
+                            image_name = String::from_utf8_lossy(name).to_string(),
+                            error = %e,
+                            "Failed to extract image from page, skipping"
+                        );
+                    }
+                }
             }
         }
 
@@ -131,7 +148,8 @@ impl ImageExtractor {
     ///
     /// # Returns
     ///
-    /// Returns all extracted images from the document
+    /// Returns all extracted images from the document. Pages with image
+    /// extraction errors are logged as warnings and those images are skipped.
     ///
     /// # Errors
     ///
