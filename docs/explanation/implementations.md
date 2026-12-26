@@ -1469,3 +1469,58 @@ formats, with warnings logged for troubleshooting.
 ## Next Phase
 
 Phase 6 will proceed with Ollama AI integration as outlined in the plan.
+
+## Phase 1: LoRA JSONL Fine-Tuning Data Export - Core Module - 2025
+
+**Files Changed:**
+
+- `src/lora/mod.rs` - New module root; declares `chunker`, `formatter`, and
+  `types` submodules and re-exports all public types
+- `src/lora/types.rs` - New file; defines `LoraSchema`, `LoraRecord`,
+  `Conversation`, and `ChunkConfig` with full `serde::Serialize` support and
+  `Default` implementations
+- `src/lora/chunker.rs` - New file; implements `TextChunker` with
+  `chunk(text, config) -> Vec<String>` — word-boundary-aware, overlapping text
+  chunking over a `Vec<char>` to handle multibyte UTF-8 correctly
+- `src/lora/formatter.rs` - New file; implements `LoraFormatter` with
+  `format(doc, config) -> Vec<LoraRecord>` and
+  `to_jsonl(records) -> Result<String>` — converts a `PdfDocument` into JSONL
+  fine-tuning records for the `text`, `alpaca`, and `sharegpt` schemas
+- `src/lib.rs` - Added `pub mod lora;` and re-exported `ChunkConfig`,
+  `Conversation`, `LoraFormatter`, `LoraRecord`, `LoraSchema`, `TextChunker` at
+  the crate root
+
+**Summary:** Implements the `src/lora/` module in full isolation with no CLI or
+configuration changes. `TextChunker` splits extracted PDF text into fixed-size,
+overlapping, word-boundary-aligned character chunks. `LoraFormatter`
+concatenates all page text blocks from a `PdfDocument`, delegates to
+`TextChunker`, then maps each chunk to a `LoraRecord` variant (`Text`, `Alpaca`,
+or `ShareGpt`) based on `ChunkConfig.schema`. The optional `include_source`
+field embeds the source filename stem in every record. `to_jsonl` serialises
+each record with `serde_json::to_string` and joins lines with newlines,
+appending a trailing newline for valid JSONL file output. An
+`#[serde(untagged)]` enum plus per-field `#[serde(skip_serializing_if)]` ensures
+clean JSON for every schema with no discriminator key. No new crate dependencies
+were required; `serde_json` was already present.
+
+**Testing:** 48 unit tests added across the three new source files:
+
+- `src/lora/chunker.rs` — 9 tests covering basic splitting, word-boundary
+  preservation, overlap behaviour, empty input, whitespace-only input,
+  single-word inputs, overlap clamping, full-word coverage, and trimmed output
+- `src/lora/types.rs` — 17 tests covering `LoraSchema` equality and cloning,
+  `LoraRecord` serialisation for all three variants with and without source
+  metadata, `Conversation` serialisation and cloning, and all six `ChunkConfig`
+  default field values
+- `src/lora/formatter.rs` — 22 tests covering record count equality with chunk
+  count, empty document handling, text/alpaca/sharegpt schema output shape,
+  system prompt presence and absence, source metadata embedding and omission,
+  multi-page text concatenation, and all `to_jsonl` invariants (trailing
+  newline, newline separation, empty input, single record, valid JSON per line)
+
+All four quality gates passed after implementation:
+
+- `cargo fmt --all` — no diffs
+- `cargo check --all-targets --all-features` — clean
+- `cargo clippy --all-targets --all-features -- -D warnings` — clean
+- `cargo test --all-features` — 356 tests passed, 0 failed

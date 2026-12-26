@@ -10,6 +10,7 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod image;
+pub mod lora;
 pub mod markdown;
 pub mod ocr;
 pub mod pdf;
@@ -24,6 +25,7 @@ pub use ai::{
 };
 pub use api::{ApiDoc, ApiState, BatchRequest, ConfigUpdateRequest, ExtractRequest};
 pub use error::{PdfRipperError, Result};
+pub use lora::{ChunkConfig, Conversation, LoraFormatter, LoraRecord, LoraSchema, TextChunker};
 pub use ocr::{OcrConfig, OcrEngine, OcrResult, PageType, PageTypeDetector, PdfRenderer};
 pub use progress::{BatchStats, ProgressReporter, TimingInfo};
 pub use table::{
