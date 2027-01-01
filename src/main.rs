@@ -3,11 +3,11 @@
 //! High-performance tool for extracting data from PDF files.
 
 use clap::Parser;
-use pdfripper::cli::args::Cli;
-use pdfripper::config::Config;
-use pdfripper::error::Result;
 use std::process;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use xzpdfripper::cli::args::Cli;
+use xzpdfripper::config::Config;
+use xzpdfripper::error::Result;
 
 /// Initialize logging based on verbosity level
 fn init_logging(verbose: bool) {
@@ -19,7 +19,7 @@ fn init_logging(verbose: bool) {
 
     tracing_subscriber::registry()
         .with(tracing_subscriber::EnvFilter::new(
-            std::env::var("RUST_LOG").unwrap_or_else(|_| format!("pdfripper={}", level)),
+            std::env::var("RUST_LOG").unwrap_or_else(|_| format!("xzpdfripper={}", level)),
         ))
         .with(tracing_subscriber::fmt::layer())
         .init();
@@ -45,7 +45,7 @@ fn run(cli: Cli) -> Result<()> {
     config.validate()?;
 
     // Execute the command
-    pdfripper::cli::commands::execute_sync(cli.command, cli.config, &config)?;
+    xzpdfripper::cli::commands::execute_sync(cli.command, cli.config, &config)?;
 
     Ok(())
 }

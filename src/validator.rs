@@ -67,14 +67,15 @@ impl ConfigValidator {
         // Check image output directory parent
         if config.processing.image.enabled {
             let image_dir = &config.processing.image.output_dir;
-            if let Some(parent) = image_dir.parent() {
-                if parent != Path::new("") && !parent.exists() {
-                    warn!(
-                        "Image output directory parent doesn't exist: {}",
-                        parent.display()
-                    );
-                    // Don't error - directory will be created during processing
-                }
+            if let Some(parent) = image_dir.parent()
+                && parent != Path::new("")
+                && !parent.exists()
+            {
+                warn!(
+                    "Image output directory parent doesn't exist: {}",
+                    parent.display()
+                );
+                // Don't error - directory will be created during processing
             }
         }
 
@@ -187,13 +188,13 @@ impl ConfigValidator {
         }
 
         // Image output directory
-        if config.processing.image.enabled {
-            if let Some(parent) = config.processing.image.output_dir.parent() {
-                if parent == Path::new("") || parent.exists() {
-                    report.mark_passed("Image output directory");
-                } else {
-                    report.mark_failed("Image output directory");
-                }
+        if config.processing.image.enabled
+            && let Some(parent) = config.processing.image.output_dir.parent()
+        {
+            if parent == Path::new("") || parent.exists() {
+                report.mark_passed("Image output directory");
+            } else {
+                report.mark_failed("Image output directory");
             }
         }
 

@@ -1,6 +1,6 @@
 # Makefile for the Rust project
-PACKAGE  = https://github.com/BC-Smith_sasinst/pdfripper.git
-BINARY   = bin/pdfripper
+PACKAGE  = https://github.com/xbcsmith/xzpdfripper.git
+BINARY   = bin/xzpdfripper
 COMMIT  ?= $(shell git rev-parse --short=16 HEAD)
 
 TOOLS    = $(CURDIR)/tools
@@ -12,11 +12,11 @@ override TAGS := $(and $(TAGS),-tags $(TAGS))
 
 V = 0
 Q = $(if $(filter 1,$V),,@)
-M = $(shell printf "\033[34;1mpdfripper ▶\033[0m")
+M = $(shell printf "\033[34;1mxzpdfripper ▶\033[0m")
 
 # Variables
 CARGO = cargo
-PROJECT_NAME = pdfripper
+PROJECT_NAME = xzpdfripper
 
 # Default target
 all: build

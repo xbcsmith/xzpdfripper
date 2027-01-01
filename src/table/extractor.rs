@@ -51,13 +51,14 @@ impl CellExtractor {
 
         // Map blocks to cells
         for block in blocks {
-            if let Some((row, col)) = self.find_cell_position(block, region) {
-                if row < region.rows && col < region.columns {
-                    if !grid[row][col].is_empty() {
-                        grid[row][col].push(' ');
-                    }
-                    grid[row][col].push_str(&block.content);
+            if let Some((row, col)) = self.find_cell_position(block, region)
+                && row < region.rows
+                && col < region.columns
+            {
+                if !grid[row][col].is_empty() {
+                    grid[row][col].push(' ');
                 }
+                grid[row][col].push_str(&block.content);
             }
         }
 

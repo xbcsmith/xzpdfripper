@@ -10,9 +10,9 @@ pub use requests::*;
 pub use responses::*;
 
 use axum::{
+    Router,
     extract::DefaultBodyLimit,
     routing::{get, post},
-    Router,
 };
 use std::sync::Arc;
 use utoipa::OpenApi;

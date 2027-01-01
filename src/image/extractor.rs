@@ -375,6 +375,7 @@ fn channel_count(color_space: &[u8]) -> Result<usize> {
     }
 }
 
+#[allow(clippy::chunks_exact_to_as_chunks)]
 fn convert_cmyk_to_rgb(raw: Vec<u8>) -> Vec<u8> {
     raw.chunks_exact(4)
         .flat_map(|chunk| {

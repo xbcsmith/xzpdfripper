@@ -1,7 +1,7 @@
 [package]
-name = "pdfripper"
+name = "xzpdfripper"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
 
 [dependencies]
 lopdf = "0.32"
@@ -15,12 +15,12 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
 pulldown-cmark = "0.9"
-html-escape = "0.2"
+
 tesseract = "0.15.2"
 image = "0.25.9"
-pdfium-render = "0.8.37"
-regex = "1.12.2"
-petgraph = "0.8.3"
+
+
+
 csv = "1.4.0"
 sha2 = "0.10.9"
 base64 = "0.22.1"
@@ -29,11 +29,11 @@ tokio = { version = "1.49", features = ["full"] }
 indicatif = "0.17"
 axum = "0.8.8"
 tower = "0.5.3"
-tower-http = "0.5"
+
 utoipa = "4.0"
-ulid = "1.2.1"
+
 uuid = { version = "1.20.0", features = ["v4"] }
-serde_yaml = "0.9.34"
+
 chrono = { version = "0.4.43", features = ["serde"] }
 
 [dev-dependencies]

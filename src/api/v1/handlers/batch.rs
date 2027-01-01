@@ -4,7 +4,7 @@
 
 use crate::api::v1::ApiState;
 use crate::api::v1::BatchRequest;
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{Json, extract::State, http::StatusCode};
 use uuid::Uuid;
 
 /// Process multiple PDF files in batch

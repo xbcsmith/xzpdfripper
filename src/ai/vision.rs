@@ -6,7 +6,7 @@
 use crate::ai::client::{GenerateRequest, OllamaClient};
 use crate::error::{PdfRipperError, Result};
 use crate::image::ExtractedImage;
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::Value;
 use tracing::{debug, warn};
 
@@ -183,11 +183,11 @@ impl VisionAnalyzer {
     /// Extracts JSON from a response that may contain additional text
     fn extract_json(&self, response: &str) -> Result<String> {
         // Try to find JSON object in the response
-        if let Some(start) = response.find('{') {
-            if let Some(end) = response.rfind('}') {
-                let json_str = &response[start..=end];
-                return Ok(json_str.to_string());
-            }
+        if let Some(start) = response.find('{')
+            && let Some(end) = response.rfind('}')
+        {
+            let json_str = &response[start..=end];
+            return Ok(json_str.to_string());
         }
 
         // If no JSON object found, return the whole response

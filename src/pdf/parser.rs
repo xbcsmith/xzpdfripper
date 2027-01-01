@@ -110,7 +110,7 @@ impl PdfParser {
         let pages_dict = document.get_pages();
 
         let mut pages = Vec::new();
-        let mut page_number = 1u32;
+        let mut page_number = 0u32;
 
         // Extract text from all pages using pdf-extract
         let extracted_text = pdf_extract::extract_text_from_mem_by_pages(data).map_err(|e| {
@@ -120,7 +120,8 @@ impl PdfParser {
 
         debug!("pdf-extract identified {} pages", extracted_text.len());
 
-        for (_page_id, _) in pages_dict.iter() {
+        for _ in pages_dict.values() {
+            page_number += 1;
             // Extract page dimensions
             let dimensions = PageDimensions::letter();
 
@@ -134,7 +135,6 @@ impl PdfParser {
             };
 
             pages.push(page);
-            page_number += 1;
         }
 
         Ok(pages)

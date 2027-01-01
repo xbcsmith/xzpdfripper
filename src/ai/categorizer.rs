@@ -202,11 +202,11 @@ impl Categorizer {
     /// Extracts JSON from a response that may contain additional text
     fn extract_json(&self, response: &str) -> Result<String> {
         // Try to find JSON object in the response
-        if let Some(start) = response.find('{') {
-            if let Some(end) = response.rfind('}') {
-                let json_str = &response[start..=end];
-                return Ok(json_str.to_string());
-            }
+        if let Some(start) = response.find('{')
+            && let Some(end) = response.rfind('}')
+        {
+            let json_str = &response[start..=end];
+            return Ok(json_str.to_string());
         }
 
         // If no JSON object found, return the whole response

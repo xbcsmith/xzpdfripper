@@ -16,7 +16,7 @@ use crate::lora::types::ChunkConfig;
 /// # Examples
 ///
 /// ```
-/// use pdfripper::lora::{ChunkConfig, TextChunker};
+/// use xzpdfripper::lora::{ChunkConfig, TextChunker};
 ///
 /// let config = ChunkConfig {
 ///     chunk_size: 20,
@@ -55,7 +55,7 @@ impl TextChunker {
     /// # Examples
     ///
     /// ```
-    /// use pdfripper::lora::{ChunkConfig, TextChunker};
+    /// use xzpdfripper::lora::{ChunkConfig, TextChunker};
     ///
     /// let config = ChunkConfig {
     ///     chunk_size: 50,

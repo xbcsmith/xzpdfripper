@@ -3,7 +3,7 @@
 //! Provides endpoints for monitoring server health and readiness status.
 
 use crate::api::v1::ApiState;
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{Json, extract::State, http::StatusCode};
 use std::collections::HashMap;
 
 /// Health check endpoint

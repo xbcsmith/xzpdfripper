@@ -2,8 +2,8 @@
 //!
 //! Tests the complete workflow of extracting PDFs and producing output.
 
-use pdfripper::cli::args::OutputFormat;
-use pdfripper::config::Config;
+use xzpdfripper::cli::args::OutputFormat;
+use xzpdfripper::config::Config;
 
 #[test]
 fn test_config_load_default() {
@@ -51,7 +51,7 @@ fn test_extract_command_with_nonexistent_file() {
     let config = Config::default();
 
     // This should fail gracefully
-    let result = pdfripper::cli::commands::execute_extract(
+    let result = xzpdfripper::cli::commands::execute_extract(
         &nonexistent,
         None,
         OutputFormat::Text,
@@ -79,15 +79,17 @@ fn test_config_creation() {
 #[test]
 fn test_processing_config_encoding_preference() {
     let config = Config::default();
-    assert!(config
-        .processing
-        .encoding_preference
-        .contains(&"UTF-8".to_string()));
+    assert!(
+        config
+            .processing
+            .encoding_preference
+            .contains(&"UTF-8".to_string())
+    );
 }
 
 #[test]
 fn test_markdown_document_creation() {
-    use pdfripper::markdown::MarkdownDocument;
+    use xzpdfripper::markdown::MarkdownDocument;
 
     let doc = MarkdownDocument::new(None, "# Test".to_string());
     assert_eq!(doc.word_count(), 2);
@@ -96,7 +98,7 @@ fn test_markdown_document_creation() {
 
 #[test]
 fn test_markdown_document_with_frontmatter() {
-    use pdfripper::markdown::MarkdownDocument;
+    use xzpdfripper::markdown::MarkdownDocument;
 
     let fm = Some("---\ntitle: Test\n---\n".to_string());
     let doc = MarkdownDocument::new(fm, "# Content".to_string());
@@ -109,8 +111,8 @@ fn test_markdown_document_with_frontmatter() {
 
 #[test]
 fn test_structure_analyzer_heading_detection() {
-    use pdfripper::markdown::StructureAnalyzer;
-    use pdfripper::types::{BoundingBox, FontInfo, TextBlock};
+    use xzpdfripper::markdown::StructureAnalyzer;
+    use xzpdfripper::types::{BoundingBox, FontInfo, TextBlock};
 
     // Large font should be detected as heading
     let heading = TextBlock::new(
@@ -132,8 +134,8 @@ fn test_structure_analyzer_heading_detection() {
 
 #[test]
 fn test_markdown_converter_frontmatter_generation() {
-    use pdfripper::markdown::{MarkdownConfig, MarkdownConverter};
-    use pdfripper::types::DocumentMetadata;
+    use xzpdfripper::markdown::{MarkdownConfig, MarkdownConverter};
+    use xzpdfripper::types::DocumentMetadata;
 
     let config = MarkdownConfig::new();
     let converter = MarkdownConverter::new(config);
@@ -159,7 +161,7 @@ fn test_markdown_converter_frontmatter_generation() {
 
 #[test]
 fn test_content_block_rendering() {
-    use pdfripper::markdown::ContentBlock;
+    use xzpdfripper::markdown::ContentBlock;
 
     let paragraph = ContentBlock::Paragraph("Hello world".to_string());
     assert_eq!(paragraph.to_text(), "Hello world");
@@ -189,7 +191,7 @@ fn test_content_block_rendering() {
 
 #[test]
 fn test_document_structure_section_nesting() {
-    use pdfripper::markdown::{ContentBlock, DocumentStructure, Section};
+    use xzpdfripper::markdown::{ContentBlock, DocumentStructure, Section};
 
     let mut main = Section::new(1, "Main Title".to_string());
     main.add_content(ContentBlock::Paragraph("Main content".to_string()));

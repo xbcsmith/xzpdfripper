@@ -3,7 +3,7 @@
 //! Implements endpoints for retrieving and updating API configuration.
 
 use crate::api::v1::{ApiState, ConfigResponse, ConfigUpdateRequest};
-use axum::{extract::State, http::StatusCode, Json};
+use axum::{Json, extract::State, http::StatusCode};
 
 /// Get current configuration
 ///

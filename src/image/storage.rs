@@ -88,10 +88,8 @@ impl ImageStorage {
     ///
     /// Returns `PdfRipperError::ImageError` if file operations fail
     pub fn save(&mut self, image: &ExtractedImage, deduplicate: bool) -> Result<ImageReference> {
-        if deduplicate {
-            if let Some(existing) = self.find_existing(&image.hash) {
-                return Ok(existing);
-            }
+        if deduplicate && let Some(existing) = self.find_existing(&image.hash) {
+            return Ok(existing);
         }
 
         std::fs::create_dir_all(&self.output_dir).map_err(|e| {

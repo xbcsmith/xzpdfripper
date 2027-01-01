@@ -4,9 +4,9 @@
 
 use crate::api::v1::{ApiState, ExtractRequest};
 use axum::{
+    Json,
     extract::{Path, State},
     http::StatusCode,
-    Json,
 };
 use uuid::Uuid;
 

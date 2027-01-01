@@ -32,15 +32,15 @@
 pub mod v1;
 
 pub use v1::{
-    create_router, ApiDoc, ApiState, BatchRequest, BatchResponse, ConfigResponse,
-    ConfigUpdateRequest, ExtractRequest, ExtractResponse, HealthCheckResponse, JobStatusResponse,
-    ReadinessResponse,
+    ApiDoc, ApiState, BatchRequest, BatchResponse, ConfigResponse, ConfigUpdateRequest,
+    ExtractRequest, ExtractResponse, HealthCheckResponse, JobStatusResponse, ReadinessResponse,
+    create_router,
 };
 
 use axum::{
+    Json,
     http::StatusCode,
     response::{IntoResponse, Response},
-    Json,
 };
 use serde_json::json;
 

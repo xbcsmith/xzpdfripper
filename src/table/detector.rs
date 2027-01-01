@@ -237,11 +237,7 @@ impl TableDetector {
 
         // Check aspect ratio (tables should not be too thin)
         let aspect_ratio = region.columns as f32 / region.rows as f32;
-        if !(0.2..=5.0).contains(&aspect_ratio) {
-            return false;
-        }
-
-        true
+        (0.2..=5.0).contains(&aspect_ratio)
     }
 }
 

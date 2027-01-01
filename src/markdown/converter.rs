@@ -417,11 +417,13 @@ mod tests {
 
         let result = converter.convert(&structure, Some(&metadata)).unwrap();
         assert!(result.frontmatter.is_some());
-        assert!(result
-            .frontmatter
-            .as_ref()
-            .unwrap()
-            .contains("title: \"My Doc\""));
+        assert!(
+            result
+                .frontmatter
+                .as_ref()
+                .unwrap()
+                .contains("title: \"My Doc\"")
+        );
         assert!(result.content.contains("# Title"));
     }
 
